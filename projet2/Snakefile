@@ -35,13 +35,9 @@ with open("config/samples.tsv") as f:
 
 rule all:
     input:
-        # Les quatre diagrammes de Venn constituent les résultats finaux.
-        expand(
-            "results/venn/venn_{direction}_{criterion}.png",
-            direction=["upregulated", "downregulated"],
-            criterion=["raw", "FDR"]
-        )
-
+        # Diagrammes de Venn reproduisant la figure 2B de l'article
+        "results/venn/figure2B_raw.png",
+        "results/venn/figure2B_FDR.png"
 
 # ------------------------------------------------------------
 # TELECHARGEMENT DES SAMPLES
@@ -155,7 +151,7 @@ rule download_genome:
     output:
         "data/reference/genome.fa.gz"
     params:
-        image="reprohackathon-wget:1.0"
+        image="docker.io/mailysvaudevire04/reprohackathon-wget:1.0"
     shell:
         """
         # Création du répertoire des références
@@ -188,7 +184,7 @@ rule download_annotation:
     output:
         "data/reference/annotation.gff3.gz"
     params:
-        image="reprohackathon-wget:1.0"
+        image="docker.io/mailysvaudevire04/reprohackathon-wget:1.0"
     shell:
         """
         # Création du répertoire des références
@@ -230,7 +226,7 @@ rule build_transcriptome:
     output:
         "data/reference/transcripts.fa"
     params:
-        image="reprohackathon-gffread:1.0"
+        image="docker.io/mailysvaudevire04/reprohackathon-gffread:1.0"
     shell:
         """
         # Création du répertoire des références
@@ -370,7 +366,7 @@ rule deseq2:
         "results/deseq2/deseq2_summary.tsv"
 
     params:
-        image="reprohackathon-r:1.0"
+        image="docker.io/mailysvaudevire04/reprohackathon-r:1.0"
 
     shell:
         """
@@ -394,25 +390,24 @@ rule deseq2:
 # - Critère basé sur la p-value brute
 # - Critère basé sur la p-value ajustée (FDR)
 
-rule venn:
+rule venn_4sets:
     input:
-        # Les listes de transcrits produites par DESeq2
+        # Les huit listes de transcrits produites par DESeq2
         expand(
             "results/deseq2/{prefix}_{direction}{suffix}.tsv",
             prefix=["acute", "chronic"],
             direction=["upregulated", "downregulated"],
             suffix=["", "_FDR"]
-        )
+        ),
+        script="scripts/venn_4sets.R"
 
     output:
-        # Quatre diagrammes : deux directions et deux critères statistiques
-        "results/venn/venn_upregulated_raw.png",
-        "results/venn/venn_downregulated_raw.png",
-        "results/venn/venn_upregulated_FDR.png",
-        "results/venn/venn_downregulated_FDR.png"
+        # Diagrammes de Venn à quatre ensembles
+        "results/venn/figure2B_raw.png",
+        "results/venn/figure2B_FDR.png"
 
     params:
-        image="reprohackathon-r:1.0"
+        image="docker.io/mailysvaudevire04/reprohackathon-r:1.0"
 
     shell:
         """
@@ -421,7 +416,5 @@ rule venn:
             -v "$PWD":/project \\
             -w /project \\
             {params.image} \\
-            Rscript scripts/venn.R
+            Rscript {input.script}
         """
-
-

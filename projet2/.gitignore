@@ -1,0 +1,9 @@
+# Recettes de construction Docker
+/containers/
+
+# Fichiers de sauvegarde
+/Snakefile.backup
+
+# Scripts non utilisés dans le workflow final
+/scripts/pca.R
+/scripts/venn.R

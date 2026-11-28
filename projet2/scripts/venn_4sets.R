@@ -1,4 +1,6 @@
 library(VennDiagram)
+# Création du répertoire de sortie des diagrammes
+dir.create("results/venn", recursive = TRUE, showWarnings = FALSE)
 
 read_transcripts <- function(filename) {
   data <- read.delim(file.path("results/deseq2", filename))
