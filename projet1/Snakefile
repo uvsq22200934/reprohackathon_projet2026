@@ -17,34 +17,6 @@ ADAPTATEUR = "AGATCGGAAGAGC" # séquence adaptateur illumina
 #image du conteneur contenant cutatapt
 IMAGE_CUTADAPT = "docker://quay.io/biocontainers/cutadapt:1.11--py35_0"
 
-# Construction des images Docker nécessaires au workflow
-rule build_images:
-    input:
-        "containers/Dockerfile.bowtie0127",
-        "containers/Dockerfile.featurecounts",
-        "containers/Dockerfile.utils",
-        "containers/Dockerfile.deseq2"
-    output:
-        touch(".snakemake/container_images/images.built")
-    shell:
-        """
-        set -e
-        mkdir -p .snakemake/container_images
-
-        docker build -t bowtie-0127 \
-            -f containers/Dockerfile.bowtie0127 .
-
-        docker build -t featurecounts-146p3 \
-            -f containers/Dockerfile.featurecounts .
-
-        docker build -t workflow-utils \
-            -f containers/Dockerfile.utils .
-
-        docker build -t deseq2:1.16.1 \
-            -f containers/Dockerfile.deseq2 .
-        """
-
-
 rule all: #tous les fichiers à produire
     default_target: True
     input:
@@ -94,7 +66,7 @@ rule download_genome:
         mkdir -p data
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             curl -fL "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=CP000253.1&rettype=fasta" \
             -o {output}
         """
@@ -109,7 +81,7 @@ rule download_annotation:
         mkdir -p data
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             curl -fL "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=CP000253.1&rettype=gff3&retmode=text" \
             -o {output}
         """
@@ -126,19 +98,19 @@ rule download_kegg:
 
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             curl -fL https://rest.kegg.jp/list/sao \
             -o /work/{output.genes}
 
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             curl -fL https://rest.kegg.jp/link/sao/pathway \
             -o /work/{output.pathways}
 
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             curl -fL https://rest.kegg.jp/link/brite/sao \
             -o /work/{output.brite}
         """
@@ -155,7 +127,7 @@ rule download_aureowiki_annotations:
         mkdir -p data/kegg/aureowiki
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             curl -fL --retry 5 --retry-all-errors \
                 --connect-timeout 30 --max-time 300 \
                 "https://aureowiki.med.uni-greifswald.de/extensions/AureoDownload/download.php" \
@@ -178,7 +150,7 @@ rule extract_target_gene_annotations:
         "data/kegg/target_gene_annotations.tsv"
     shell:
         """
-        docker run --rm --user $(id -u):$(id -g) -v "$PWD:/work" -w /work workflow-utils \
+        docker run --rm --user $(id -u):$(id -g) -v "$PWD:/work" -w /work noemieroy/utils:latest \
             awk -F '\\t' '
             BEGIN {{
                 OFS = "\\t"
@@ -206,7 +178,7 @@ rule extract_translation_genes:
         """
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             sh -c '
                 grep "path:sao03010" /work/{input.pathways} |
                 cut -f2 | sed "s/^sao://" > /work/{output.ribosome}
@@ -237,7 +209,7 @@ rule merge_translation_genes:
         """
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             sh -c 'cat {input} | sort -u > /work/{output}'
         """
 
@@ -255,7 +227,7 @@ rule filter_translation_genes:
         """
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             sh -c '
                 grep -Ff /work/{input.genes} /work/{input.gff} |
                 grep -oE "locus_tag=[^;]+" |
@@ -284,7 +256,7 @@ rule index_genome: #ok fonctionne
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" \
             -w /work \
-            bowtie-0127 \
+            noemieroy/bowtie:0.12.7 \
             bowtie-build {input} results/bowtie_index/genome
         """
 
@@ -312,7 +284,7 @@ rule download_fastq:
 
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             gzip data/fastq/{wildcards.sample}.fastq
         """
 
@@ -352,7 +324,7 @@ rule align_reads: #alignement des reads nettoyéss sur le genome de ref
         #alignement avec Bowtie: creation du fichier SAM
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            bowtie-0127 \
+            noemieroy/bowtie:0.12.7 \
             bash -o pipefail -c \
             'gzip -dc "/work/{input.reads}" | bowtie -q -p {threads} -S /work/results/bowtie_index/genome -' \
             > results/aligned/{wildcards.sample}.sam
@@ -415,7 +387,7 @@ rule count_reads:
 
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            featurecounts-146p3 \
+            noemieroy/featurecounts:1.4.6-p3 \
             featureCounts \
                 -s 1 \
                 -F SAF \
@@ -441,7 +413,7 @@ rule differential_expression:
         mkdir -p results/deseq2
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            deseq2:1.16.1 \
+            noemieroy/deseq2:1.16.1 \
             Rscript scripts/differential_expression.R
         """
 
@@ -457,7 +429,7 @@ rule extract_aminoacyl_synthetases:
         """
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            workflow-utils \
+            noemieroy/utils:latest \
             awk -F '\\t' '
             NR==FNR {{genes[$1]=1; next}}
             ($1 in genes) && ($6 ~ /tRNA synthetase/) {{print $1}}
@@ -480,7 +452,7 @@ rule figure_3c:
 
         docker run --rm --user $(id -u):$(id -g) \
             -v "$PWD:/work" -w /work \
-            deseq2:1.16.1 \
+            noemieroy/deseq2:1.16.1 \
             Rscript /work/{input.script}
         """
 

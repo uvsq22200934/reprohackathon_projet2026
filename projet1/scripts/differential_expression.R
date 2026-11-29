@@ -1,4 +1,4 @@
-# Analyse différentielle avec DESeq2 : Bactéries persistantes vscontrol
+# Analyse différentielle avec DESeq2 : Bactéries persistantes vs control
 #figure 
 
 library(DESeq2)
@@ -122,12 +122,13 @@ saveRDS(dds, "results/deseq2/dds.rds")
 #MA plot de tous les gènes
 data = as.data.frame(res)
 
-#Retirer les valeurs non exploitables
+#Retirer les valeurs non exploitables et les comptages moyens nuls
 
 valid= !is.na(data$baseMean) &
          !is.na(data$log2FoldChange) &
          is.finite(data$baseMean) &
-         is.finite(data$log2FoldChange)
+         is.finite(data$log2FoldChange) &
+         data$baseMean > 0
 
 data = data[valid, ]
 
@@ -138,7 +139,7 @@ point_colors =ifelse(significant, "red", "grey70")
 
 #position des gènes
 
-x <- log10(data$baseMean + 1)
+x <- data$baseMean
 y <- data$log2FoldChange
 
 pdf("results/deseq2/MA_plot.pdf", width= 9, height = 7)
@@ -148,7 +149,8 @@ plot(
     pch =16,
     col = point_colors,
     cex = 0.7,
-    xlab = "log10(mean normalized counts + 1)",
+    log = "x",
+    xlab = "Mean normalized counts",
     ylab ="log2 fold change (Persister /control)",
     main= "Persister vs Control (tous les gènes)",
     ylim = c(-5, 5))

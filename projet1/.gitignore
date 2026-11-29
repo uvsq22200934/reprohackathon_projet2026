@@ -4,3 +4,8 @@
 
 # Fichiers temporaires Snakemake
 .snakemake/
+
+# Résultats générés à la racine du projet
+/MA_plot.pdf
+/MA_plot_translation_genes.pdf
+/differential_expression_summary.csv

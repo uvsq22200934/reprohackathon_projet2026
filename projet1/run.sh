@@ -1,41 +1,45 @@
+
 #!/bin/bash
 set -e
 
 cd "$(dirname "$0")"
 
-# Trouver Snakemake dans l'environnement actif
-if command -v snakemake >/dev/null 2>&1; then
-    SNAKEMAKE="$(command -v snakemake)"
-elif [ -x "$HOME/snakemake-env/bin/snakemake" ]; then
+
+
+#pour trouver snakemake dans l'env viruel:
+if [ -x "$HOME/snakemake-env/bin/snakemake" ]; then
     SNAKEMAKE="$HOME/snakemake-env/bin/snakemake"
+
+elif command -v snakemake >/dev/null 2>&1; then
+    SNAKEMAKE="$(command -v snakemake)"
 else
     echo "ERREUR : Snakemake est introuvable."
     echo "Installez Snakemake ou activez votre environnement Conda."
     exit 1
 fi
 
-# Vérifier Docker
+
+
+#vérif docker
 if ! command -v docker >/dev/null 2>&1; then
     echo "ERREUR : Docker n'est pas installé."
     exit 1
 fi
 
+
 if ! docker info >/dev/null 2>&1; then
-    echo "ERREUR : Docker ne semble pas fonctionner."
+    echo "erreur"
     exit 1
 fi
 
-echo "Version de Snakemake :"
+echo "La version de snakemake est:"
 "$SNAKEMAKE" --version
 
-# Construire les images Docker
-echo "Construction des images Docker"
-"$SNAKEMAKE" --snakefile Snakefile --cores 1 build_images
-
-# Vérifier le workflow
+# vérif workflow
 echo "Vérification du workflow (dry-run)"
 "$SNAKEMAKE" --snakefile Snakefile --dry-run --cores 4
 
-# Lancer l'analyse
+# pour le lancement de l'analyse:
 echo "Lancement de l'analyse"
 "$SNAKEMAKE" --snakefile Snakefile --cores 4
+
