@@ -37,9 +37,11 @@ echo "La version de snakemake est:"
 
 # vérif workflow
 echo "Vérification du workflow (dry-run)"
-"$SNAKEMAKE" --snakefile Snakefile --dry-run --cores 4
+"$SNAKEMAKE" --snakefile Snakefile --dry-run --cores 4 --rerun-incomplete #rerun incomplet si jamais l'analyse s'arrete (si perte de connection par exemple)
 
 # pour le lancement de l'analyse:
 echo "Lancement de l'analyse"
-"$SNAKEMAKE" --snakefile Snakefile --cores 4
+"$SNAKEMAKE" --snakefile Snakefile --cores 4 --rerun-incomplete
+
+
 
