@@ -1,12 +1,14 @@
+
 #figure 3c de l'article : MA plot des gènes impliqués dans la traduction
 
 library(ggplot2)
 
 res=read.csv("results/deseq2/differential_expression.csv",
-  row.names =1) #chargement résultats de l'analyse différentielle qu'on a effectuée avant
+  row.names =1) #chargement résultats de l'analyse différentielle qu'on a effectuée avant pour le plot differential_expr pour tous les gènes
 
 res$gene_id = rownames(res)
 
+res = res[res$baseMean > 0, ]
 
 translation_genes=scan(
   "data/kegg/translation_related_genes_gff.txt",
@@ -24,7 +26,7 @@ res$aminoacyl= res$gene_id %in% aminoacyl_genes
 
 res$significatif =!is.na(res$padj) & res$padj < 0.05
 
-res$log2BaseMean = log2(res$baseMean + 1)
+res$log2BaseMean = log2(res$baseMean)
 
 #chargement des noms des gènes à annoter
 annotations=read.delim(
@@ -63,7 +65,7 @@ p =ggplot(res, aes(x = log2BaseMean, y = log2FoldChange)) +
     stroke = 0.8
   ) +
 
-  # Définir les couleurs de la légende
+  # couleurs de la légende
   scale_color_manual(
     name = NULL,
     values = c(
@@ -72,15 +74,13 @@ p =ggplot(res, aes(x = log2BaseMean, y = log2FoldChange)) +
 
   scale_shape_manual(
     name = NULL,
-    values = c("Aminoacyl-ARNt synthetases" = 1)
-  ) +
+    values = c("Aminoacyl-ARNt synthetases" = 1)) +
 
   geom_hline(
     yintercept= 0,
     linetype = "dashed",
     color = "grey50") +
-
-  #mettre le nom sur les 6 gènes
+#mettre le nom sur les 6 gènes
   geom_text(
     data = subset(res, !is.na(symbol)),
     aes(label= symbol),
@@ -90,7 +90,7 @@ p =ggplot(res, aes(x = log2BaseMean, y = log2FoldChange)) +
 
   labs(
     title = "Expression différentielle des gènes impliqués dans la traduction",
-    x = "log2 des comptages normalisés moyen (+ 1)",
+    x = "log2 des comptages normalisés moyen",
     y = "log2 fold change") +
 
   theme_classic() +
