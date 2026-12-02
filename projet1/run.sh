@@ -14,7 +14,7 @@ elif command -v snakemake >/dev/null 2>&1; then
     SNAKEMAKE="$(command -v snakemake)"
 else
     echo "ERREUR : Snakemake est introuvable."
-    echo "Installez Snakemake ou activez votre environnement Conda."
+    echo "Installez Snakemake"
     exit 1
 fi
 
@@ -45,3 +45,4 @@ echo "Lancement de l'analyse"
 
 
 
+echo "Fin du script. Les figures sont dans projet1/results/DESeq2."
