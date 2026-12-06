@@ -267,4 +267,4 @@ write.table(
 )
 
 cat("\nAnalyse DESeq2 terminée.\n")
-EOF
+#EOF
