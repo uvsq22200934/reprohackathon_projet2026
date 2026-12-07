@@ -1,7 +1,7 @@
 # reprohackathon_projet2026
 
 
-#Projet 1
+# Projet 1
 
 Peyrusson et al. (2020) — Intracellular Staphylococcus aureus persisters upon antibiotic exposure, Nature Communications.
 
@@ -26,17 +26,6 @@ Les échantillons contrôlés correspondent à des bactéries témoins non expos
 Le génome de référence utilisé est celui de Staphylococcus aureus NCTC 8325, accession CP000253.1.
 
 
-
-ORGANISATION DU PROJET
-
-Snakefile : definit les étapes de l'analyse et les dépendances
-setup.sh : prepare l'environnement pour l'exécution
-run.sh : lancer l'analyse
-containers/ : contient les containers pour construire les images Docker.
-data/ : données d'entrée et genome de ref
-resultats/ : résultats des analyses
-
-
 Logiciels utilisés : 
 Python 3.10.12 
 Snakemake 7.32.4 
@@ -46,13 +35,6 @@ Cutadapt 1.11 Nettoyage des lectures
 Bowtie 1.3.1 alignement sur le génome de ref
 SAMtools 1.13 Tri et indexation des alignements
 featureCounts 1.4.6-p3 comptage des lectures
-
-deux images sont construites à partir de Dockerfiles :
-bowtie-0127 pour bowtie
-featurecounts-146p3 pour featurecounts
-
-Les autres outils sont exécutes à partir d'images de Biocontainers
-
 
 
 Le workflow :
@@ -83,7 +65,6 @@ L'index permet à Bowtie de rechercher efficacement la position des lectures RNA
 -m 25 : conservation des lectures d'au moins 25 nucléotides
 -a AGATCGGAAGAGC: recherche et retrait de la séquence d'adaptateur indiquée
 
->> limiter les erreurs lors de l'alignement
 
 6) alignement sur le genome avec Bowtie
    rule :align_reads
@@ -94,11 +75,8 @@ L'index permet à Bowtie de rechercher efficacement la position des lectures RNA
 8) regle finale
   rule : all
 
-  snakemake identifie automatiquement les étapes nécessaires, leur ordre d'exécution et les fichiers qui ont deja été produits.
+Pour exécuter l'analyse : se placer dans projet1 puis faire ./run.sh
 
-
-
-  (j'ai pas fini mais en gros)
 
 
 
